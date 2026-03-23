@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal CAT - Bimbel Cerdas NTB</title>
+    <style>
+        :root {
+            --midnight: #001f3f;
+            --gold: #D4AF37;
+            --ivory: #FFFFF0;
+            --black: #000000;
+        }
+
+        body {
+            font-family: 'Segoe UI', serif;
+            background-color: var(--midnight);
+            color: var(--ivory);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 450px;
+            background: white;
+            padding: 40px 20px;
+            border-radius: 15px;
+            border: 2px solid var(--gold);
+            text-align: center;
+            color: var(--black);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        h1 { font-size: 1.5rem; margin-bottom: 20px; color: var(--midnight); }
+        .footer-top { font-weight: bold; color: var(--gold); margin-bottom: 10px; font-size: 1.2rem; }
+
+        input {
+            width: 80%;
+            padding: 12px;
+            margin: 15px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 1rem;
+            text-align: center;
+        }
+
+        button {
+            background-color: var(--midnight);
+            color: var(--gold);
+            border: 1px solid var(--gold);
+            padding: 12px 30px;
+            font-size: 1rem;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background-color: var(--gold);
+            color: var(--midnight);
+        }
+
+        .links-area { display: none; margin-top: 20px; }
+        .test-link {
+            display: block;
+            padding: 15px;
+            margin: 10px 0;
+            background: var(--ivory);
+            color: var(--midnight);
+            text-decoration: none;
+            border: 1px solid var(--gold);
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .footer-bottom { font-size: 0.7rem; color: #666; margin-top: 30px; }
+        #error-msg { color: red; font-size: 0.8rem; margin-bottom: 10px; }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+
+    <div class="container">
+        <div class="footer-top">BIMBEL CERDAS NTB</div>
+        <h1>Portal Simulasi CAT</h1>
+        
+        <div id="login-area">
+            <input type="password" id="passInput" placeholder="Masukkan Access Code">
+            <div id="error-msg"></div>
+            <button onclick="validateAccess()">Masuk</button>
+        </div>
+
+        <div id="links-area" class="links-area">
+            <p>Pilih Materi Ujian:</p>
+            <a href="word.html" class="test-link">SIMULASI MS WORD</a>
+            <a href="excel.html" class="test-link">SIMULASI MS EXCEL</a>
+            <a href="powerpoint.html" class="test-link">SIMULASI POWERPOINT</a>
+            <a href="internet.html" class="test-link">SIMULASI INTERNET</a>
+        </div>
+
+        <div class="footer-bottom">
+            BIMBEL CERDAS NTB<br>
+            Provider: Persona Research & Consulting
+        </div>
+    </div>
+
+    <script>
+        const KEY_PASS = "adinata28";
+        const MAX_DEVICES = 2;
+        const EXPIRY_DAYS = 8;
+
+        // Anti-Inspect Element
+        document.onkeydown = function(e) {
+            if(event.keyCode == 123) return false;
+            if(e.ctrlKey && e.shiftKey && e.keyCode == 'I'.charCodeAt(0)) return false;
+            if(e.ctrlKey && e.shiftKey && e.keyCode == 'C'.charCodeAt(0)) return false;
+            if(e.ctrlKey && e.shiftKey && e.keyCode == 'J'.charCodeAt(0)) return false;
+            if(e.ctrlKey && e.keyCode == 'U'.charCodeAt(0)) return false;
+        };
+
+        function validateAccess() {
+            const input = document.getElementById('passInput').value;
+            const error = document.getElementById('error-msg');
+            const now = new Date().getTime();
+
+            // 1. Cek Password
+            if (input !== KEY_PASS) {
+                error.innerText = "Kode akses salah.";
+                return;
+            }
+
+            // 2. Cek Expiry (8 Hari)
+            let expiryDate = localStorage.getItem('cat_expiry');
+            if (!expiryDate) {
+                expiryDate = now + (EXPIRY_DAYS * 24 * 60 * 60 * 1000);
+                localStorage.setItem('cat_expiry', expiryDate);
+            }
+
+            if (now > expiryDate) {
+                error.innerText = "Masa berlaku akses telah habis.";
+                return;
+            }
+
+            // 3. Cek Device Limit (Maks 2 Device - Simulasi sederhana via ID unik)
+            let deviceID = localStorage.getItem('cat_device_id');
+            if (!deviceID) {
+                let devicesCount = parseInt(localStorage.getItem('cat_device_count') || "0");
+                if (devicesCount >= MAX_DEVICES) {
+                    error.innerText = "Batas maksimal perangkat tercapai.";
+                    return;
+                }
+                localStorage.setItem('cat_device_id', 'dev_' + Math.random().toString(36).substr(2, 9));
+                localStorage.setItem('cat_device_count', devicesCount + 1);
+            }
+
+            // Success
+            document.getElementById('login-area').style.display = 'none';
+            document.getElementById('links-area').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
